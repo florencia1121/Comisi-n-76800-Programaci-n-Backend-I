@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente de Prueba - E-commerce API</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Cliente de Prueba - E-commerce API</h1>
+
+        
+        <div class="section">
+            <h2>📦 PRODUCTOS</h2>
+            
+            <div class="button-group">
+                <button onclick="getAllProducts()">Ver Todos los Productos</button>
+                <button onclick="getProductById()">Buscar Producto por ID</button>
+            </div>
+
+            <div class="input-group">
+                <label>ID del Producto (para buscar):</label>
+                <input type="number" id="productId" placeholder="Ej: 1">
+            </div>
+
+            <h3 class="subtitle">Crear Nuevo Producto</h3>
+            <div class="input-group">
+                <label>Título:</label>
+                <input type="text" id="title" placeholder="Ej: iPhone 15 Pro">
+            </div>
+            <div class="input-group">
+                <label>Descripción:</label>
+                <input type="text" id="description" placeholder="Ej: Smartphone de última generación">
+            </div>
+            <div class="input-group">
+                <label>Código:</label>
+                <input type="text" id="code" placeholder="Ej: IPHONE15PRO">
+            </div>
+            <div class="grid">
+                <div class="input-group">
+                    <label>Precio:</label>
+                    <input type="number" id="price" placeholder="Ej: 1299">
+                </div>
+                <div class="input-group">
+                    <label>Stock:</label>
+                    <input type="number" id="stock" placeholder="Ej: 25">
+                </div>
+                <div class="input-group">
+                    <label>Categoría:</label>
+                    <input type="text" id="category" placeholder="Ej: Smartphones">
+                </div>
+            </div>
+
+            <button onclick="createProduct()">➕ Crear Producto</button>
+            <button onclick="updateProduct()">✏️ Actualizar Producto</button>
+            <button onclick="deleteProduct()">🗑️ Eliminar Producto</button>
+        </div>
+
+        
+        <div class="section">
+            <h2>🛒 CARRITOS</h2>
+            
+            <div class="button-group">
+                <button onclick="createCart()">Crear Nuevo Carrito</button>
+                <button onclick="getCartById()">Ver Carrito por ID</button>
+            </div>
+
+            <div class="grid">
+                <div class="input-group">
+                    <label>ID del Carrito:</label>
+                    <input type="number" id="cartId" placeholder="Ej: 1">
+                </div>
+                <div class="input-group">
+                    <label>ID del Producto a Agregar:</label>
+                    <input type="number" id="productIdToCart" placeholder="Ej: 1">
+                </div>
+            </div>
+
+            <button onclick="addProductToCart()">➕ Agregar Producto al Carrito</button>
+        </div>
+
+        
+        <div class="section">
+            <h2>📋 Respuesta del Servidor</h2>
+            <div id="response">
+                <pre>Aquí aparecerán las respuestas de la API...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+
+        function showResponse(data, success = true) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = success ? 'success' : 'error';
+            responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+
+        async function makeRequest(url, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(url, options);
+                const data = await response.json();
+                showResponse(data, response.ok);
+            } catch (error) {
+                showResponse({ error: error.message }, false);
+            }
+        }
+
+        
+        function getAllProducts() {
+            makeRequest(`${API_URL}/products`);
+        }
+
+        function getProductById() {
+            const id = document.getElementById('productId').value;
+            if (!id) {
+                alert('Por favor ingresa un ID de producto');
+                return;
+            }
+            makeRequest(`${API_URL}/products/${id}`);
+        }
+
+        function createProduct() {
+            const product = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                code: document.getElementById('code').value,
+                price: parseFloat(document.getElementById('price').value),
+                stock: parseInt(document.getElementById('stock').value),
+                category: document.getElementById('category').value,
+                thumbnails: []
+            };
+
+            if (!product.title || !product.description || !product.code || !product.price || !product.stock || !product.category) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+
+            makeRequest(`${API_URL}/products`, 'POST', product);
+        }
+
+        function updateProduct() {
+            const id = document.getElementById('productId').value;
+            if (!id) {
+                alert('Por favor ingresa un ID de producto para actualizar');
+                return;
+            }
+
+            const updates = {};
+            const price = document.getElementById('price').value;
+            const stock = document.getElementById('stock').value;
+            
+            if (price) updates.price = parseFloat(price);
+            if (stock) updates.stock = parseInt(stock);
+
+            if (Object.keys(updates).length === 0) {
+                alert('Por favor ingresa al menos un campo para actualizar (precio o stock)');
+                return;
+            }
+
+            makeRequest(`${API_URL}/products/${id}`, 'PUT', updates);
+        }
+
+        function deleteProduct() {
+            const id = document.getElementById('productId').value;
+            if (!id) {
+                alert('Por favor ingresa un ID de producto para eliminar');
+                return;
+            }
+
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                makeRequest(`${API_URL}/products/${id}`, 'DELETE');
+            }
+        }
+
+        function createCart() {
+            makeRequest(`${API_URL}/carts`, 'POST');
+        }
+
+        function getCartById() {
+            const id = document.getElementById('cartId').value;
+            if (!id) {
+                alert('Por favor ingresa un ID de carrito');
+                return;
+            }
+            makeRequest(`${API_URL}/carts/${id}`);
+        }
+
+        function addProductToCart() {
+            const cartId = document.getElementById('cartId').value;
+            const productId = document.getElementById('productIdToCart').value;
+
+            if (!cartId || !productId) {
+                alert('Por favor ingresa el ID del carrito y el ID del producto');
+                return;
+            }
+
+            makeRequest(`${API_URL}/carts/${cartId}/product/${productId}`, 'POST');
+        }
+    </script>
+</body>
+</html>

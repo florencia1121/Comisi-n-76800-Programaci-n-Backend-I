@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "title": "Nueces",
+    "description": "nuez extra light",
+    "code": "003545",
+    "price": 15000,
+    "status": true,
+    "stock": 25,
+    "category": "Frutos secos",
+    "thumbnails": []
+  },
+  {
+    "id": 2,
+    "title": "mix cervecero",
+    "description": "mix salados para picadas",
+    "code": "003546",
+    "price": 9500,
+    "status": true,
+    "stock": 20,
+    "category": "Frutos secos",
+    "thumbnails": []
+  },
+  {
+    "id": 3,
+    "title": "mix tropical",
+    "description": "mix de nueces, almendras, frutas abrillantadas, pasas de uvas.",
+    "code": "003547",
+    "price": 10000,
+    "status": true,
+    "stock": 30,
+    "category": "Frutos secos",
+    "thumbnails": []
+  },
+  {
+    "id": 4,
+    "title": "mix sport",
+    "description": "mix de nueces, almendras, castañas, mani.",
+    "code": "003548",
+    "price": 18000,
+    "status": true,
+    "stock": 28,
+    "category": "Frutos secos",
+    "thumbnails": []
+  },
+  {
+    "id": 5,
+    "title": "Barrita proteicas.",
+    "description": "nuez, granola, almendras.",
+    "code": "003549",
+    "price": 3500,
+    "status": true,
+    "stock": 50,
+    "category": "Barritas Proteicas",
+    "thumbnails": []
+  },
+  {
+    "id": 6,
+    "title": "Barrita proteicas.",
+    "description": "granola con yogur de frutillas",
+    "code": "003658",
+    "price": 3400,
+    "status": true,
+    "stock": 40,
+    "category": "Barritas Proteicas",
+    "thumbnails": []
+  }
+]
