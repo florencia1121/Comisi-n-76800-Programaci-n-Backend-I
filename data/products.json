@@ -64,5 +64,16 @@
     "stock": 40,
     "category": "Barritas Proteicas",
     "thumbnails": []
+  },
+  {
+    "id": 7,
+    "title": "Mani sin sal ",
+    "description": "Mix de mani sin sal 1 kilo",
+    "code": "00954",
+    "price": 4000,
+    "status": true,
+    "stock": 25,
+    "category": "Salado ",
+    "thumbnails": []
   }
 ]

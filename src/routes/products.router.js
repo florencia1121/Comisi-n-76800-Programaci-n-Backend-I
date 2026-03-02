@@ -36,6 +36,13 @@ router.get('/:pid', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const newProduct = await productManager.addProduct(req.body);
+    
+    // Emitir evento a través de websocket
+    const io = req.io;
+    const products = await productManager.getProducts();
+    io.emit('updateProducts', products);
+    io.emit('productAdded', newProduct);
+    
     res.status(201).json({ status: 'success', payload: newProduct });
   } catch (error) {
     res.status(400).json({ status: 'error', message: error.message });
@@ -56,6 +63,13 @@ router.delete('/:pid', async (req, res) => {
   try {
     const productId = parseInt(req.params.pid);
     const deletedProduct = await productManager.deleteProduct(productId);
+    
+    // Emitir evento a través de websocket
+    const io = req.io;
+    const products = await productManager.getProducts();
+    io.emit('updateProducts', products);
+    io.emit('productDeleted', deletedProduct);
+    
     res.json({ status: 'success', payload: deletedProduct });
   } catch (error) {
     res.status(404).json({ status: 'error', message: error.message });

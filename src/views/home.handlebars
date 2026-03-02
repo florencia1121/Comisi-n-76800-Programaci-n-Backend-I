@@ -1,0 +1,179 @@
+<style>
+html {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    color: white;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.nav-links {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 5px;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.nav-links a:hover {
+    background: rgba(255,255,255,0.4);
+    transform: translateY(-2px);
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.product-card h2 {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 1.3em;
+}
+
+.product-description {
+    color: #666;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    flex-grow: 1;
+}
+
+.product-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+    font-size: 0.9em;
+}
+
+.detail-item {
+    background: #f5f5f5;
+    padding: 8px;
+    border-radius: 5px;
+    border-left: 3px solid #667eea;
+}
+
+.detail-label {
+    font-weight: bold;
+    color: #667eea;
+}
+
+.price {
+    font-size: 1.5em;
+    color: #667eea;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.stock {
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.category-badge {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    margin-bottom: 10px;
+}
+
+.empty-message {
+    text-align: center;
+    color: white;
+    font-size: 1.3em;
+}
+</style>
+
+<div class="container">
+    <h1>Catálogo de Productos</h1>
+    
+    <div class="nav-links">
+        <a href="/realtimeproducts">Ver Productos en Tiempo Real</a>
+        <a href="/api/products">API de Productos</a>
+    </div>
+    
+    {{#if products.length}}
+        <div class="products-grid">
+            {{#each products}}
+                <div class="product-card">
+                    <span class="category-badge">{{this.category}}</span>
+                    <h2>{{this.title}}</h2>
+                    <p class="product-description">{{this.description}}</p>
+                    
+                    <div class="price">${{this.price}}</div>
+                    
+                    <div class="product-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Código:</span>
+                            <span>{{this.code}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">ID:</span>
+                            <span>{{this.id}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Estado:</span>
+                            <span>{{#if this.status}}Activo{{else}}Inactivo{{/if}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Stock:</span>
+                            <span>{{this.stock}} unidades</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stock">
+                        Stock disponible: {{this.stock}}
+                    </div>
+                </div>
+            {{/each}}
+        </div>
+    {{else}}
+        <div class="empty-message">
+            <p>No hay productos disponibles en este momento.</p>
+        </div>
+    {{/if}}
+</div>

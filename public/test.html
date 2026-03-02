@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test WebSocket - E-Commerce</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        a {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        a:hover {
+            background: #764ba2;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .curl-example {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test WebSocket - E-Commerce</h1>
+    
+    <div class="section">
+        <h2>📱 Vistas Renderizadas</h2>
+        <p>Las siguientes vistas están disponibles:</p>
+        <a href="/">🏠 Página de Inicio (home.handlebars)</a>
+        <a href="/realtimeproducts">⚡ Productos Tiempo Real (realTimeProducts.handlebars)</a>
+    </div>
+    
+    <div class="section">
+        <h2>🔌 Pruebas de API REST</h2>
+        <p>Puedes usar estos comandos curl para probar la API:</p>
+        
+        <h3>GET - Listar todos los productos</h3>
+        <div class="curl-example">
+curl http://localhost:8080/api/products
+        </div>
+        
+        <h3>POST - Crear nuevo producto</h3>
+        <div class="curl-example">
+curl -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Almendras Premium",
+    "description": "Almendras seleccionadas",
+    "code": "ALM001",
+    "price": 25000,
+    "stock": 15,
+    "category": "Frutos secos"
+  }'
+        </div>
+        
+        <h3>GET - Obtener producto por ID</h3>
+        <div class="curl-example">
+curl http://localhost:8080/api/products/1
+        </div>
+        
+        <h3>DELETE - Eliminar producto por ID</h3>
+        <div class="curl-example">
+curl -X DELETE http://localhost:8080/api/products/1
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>⚡ Pruebas de WebSocket</h2>
+        <p>Ve a <a href="/realtimeproducts">Productos en Tiempo Real</a> para:</p>
+        <ul>
+            <li>✓ Ver la lista de productos actualizada en tiempo real</li>
+            <li>✓ Crear productos a través del formulario (enviado por websocket)</li>
+            <li>✓ Eliminar productos haciendo click en el botón eliminar</li>
+            <li>✓ Ver cambios reflejados instantáneamente en TODOS los clientes conectados</li>
+            <li>✓ Observar indicador de conexión en la parte superior</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>📊 Cómo probar la funcionalidad completa</h2>
+        <ol>
+            <li>Abre <a href="/realtimeproducts">Productos en Tiempo Real</a> en una o más pestañas del navegador</li>
+            <li>En una pestaña, usa el formulario para crear un nuevo producto</li>
+            <li>Verifica que el producto aparece instantáneamente en TODAS las pestañas abiertas</li>
+            <li>Haz click en "Eliminar" en una pestaña</li>
+            <li>El producto desaparece de todas las pestañas de forma instantánea</li>
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>🔄 Integración HTTP + WebSocket</h2>
+        <p>Los cambios realizados a través de HTTP también se reflejan en tiempo real:</p>
+        <ol>
+            <li>Abre <a href="/realtimeproducts">Productos en Tiempo Real</a></li>
+            <li>En otra ventana, usa curl para crear un producto:</li>
+            <div class="curl-example">
+curl -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Producto desde API",
+    "description": "Creado a través de HTTP",
+    "code": "HTTP001",
+    "price": 5000,
+    "stock": 50,
+    "category": "Test"
+  }'
+            </div>
+            <li>¡El producto aparecerá automáticamente en la vista de tiempo real!</li>
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>📝 Detalles Técnicos</h2>
+        <ul>
+            <li><strong>Motor de Vistas:</strong> Handlebars (express-handlebars)</li>
+            <li><strong>WebSocket:</strong> Socket.io</li>
+            <li><strong>Puerto:</strong> 8080</li>
+            <li><strong>Almacenamiento:</strong> Archivo JSON (data/products.json)</li>
+            <li><strong>Cliente WebSocket:</strong> Script integrado en realTimeProducts.handlebars</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>🎯 Eventos WebSocket</h2>
+        <h3>Cliente → Servidor:</h3>
+        <ul>
+            <li><code>loadProducts</code> - Cargar lista de productos iniciales</li>
+            <li><code>createProduct</code> - Crear nuevo producto (envía objeto con datos)</li>
+            <li><code>deleteProduct</code> - Eliminar producto (envía ID)</li>
+        </ul>
+        
+        <h3>Servidor → Cliente:</h3>
+        <ul>
+            <li><code>updateProducts</code> - Actualizar lista completa de productos</li>
+            <li><code>productAdded</code> - Confirmación de producto agregado</li>
+            <li><code>productDeleted</code> - Confirmación de producto eliminado</li>
+            <li><code>error</code> - Mensaje de error</li>
+        </ul>
+    </div>
+    
+    <div class="section" style="background: #e8f4f8; border-left: 4px solid #667eea;">
+        <h3>💡 Recomendación de la Consigna</h3>
+        <p>La implementación permite ambas opciones:</p>
+        <ul>
+            <li>✅ <strong>Opción 1 (Recomendada):</strong> Usar formulario WebSocket en realTimeProducts.handlebars</li>
+            <li>✅ <strong>Opción 2 (Avanzada):</strong> Usar HTTP y WebSocket conjuntamente (ya implementado)</li>
+        </ul>
+        <p>En esta implementación, el servidor utiliza <code>req.io</code> en los endpoints HTTP para emitir eventos WebSocket, sincronizando ambas formas de comunicación automáticamente.</p>
+    </div>
+</body>
+</html>
