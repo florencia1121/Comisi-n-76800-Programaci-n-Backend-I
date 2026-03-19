@@ -2,20 +2,15 @@ import express from 'express';
 import { engine } from 'express-handlebars';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import productsRouter from './routes/products.router.js';
 import cartsRouter from './routes/carts.router.js';
 import viewsRouter from './routes/views.router.js';
 import { ProductManager } from './managers/ProductManager.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { connectDB } from './config/database.js';
 
 const app = express();
 const PORT = 8080;
 
-// Crear servidor HTTP y socket.io
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
@@ -24,15 +19,20 @@ const io = new Server(httpServer, {
   }
 });
 
-// Inicializar ProductManager
-const productManager = new ProductManager(path.join(__dirname, '../data/products.json'));
+const productManager = new ProductManager();
 
-// Configurar Handlebars
-app.engine('handlebars', engine());
+app.engine(
+  'handlebars',
+  engine({
+    helpers: {
+      eq: (a, b) => a === b,
+      multiply: (a, b) => Number(a) * Number(b)
+    }
+  })
+);
 app.set('view engine', 'handlebars');
 app.set('views', './src/views');
 
-// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
@@ -44,13 +44,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// Pasar io a los request handlers
 app.use((req, res, next) => {
   req.io = io;
   next();
 });
 
-// Routers
 app.use('/api/products', productsRouter);
 app.use('/api/carts', cartsRouter);
 app.use('/', viewsRouter);
@@ -66,14 +64,12 @@ app.get('/api', (req, res) => {
   });
 });
 
-// Configurar socket.io
 io.on('connection', (socket) => {
   console.log(`Cliente conectado: ${socket.id}`);
 
-  // Manejar carga de productos iniciales
   socket.on('loadProducts', async () => {
     try {
-      const products = await productManager.getProducts();
+      const products = await productManager.getAllProducts();
       socket.emit('updateProducts', products);
     } catch (error) {
       console.error('Error al cargar productos:', error);
@@ -81,11 +77,10 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Manejar creación de productos
   socket.on('createProduct', async (productData) => {
     try {
       const newProduct = await productManager.addProduct(productData);
-      const products = await productManager.getProducts();
+      const products = await productManager.getAllProducts();
       io.emit('updateProducts', products);
       io.emit('productAdded', newProduct);
     } catch (error) {
@@ -94,11 +89,10 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Manejar eliminación de productos
   socket.on('deleteProduct', async (productId) => {
     try {
       const deletedProduct = await productManager.deleteProduct(productId);
-      const products = await productManager.getProducts();
+      const products = await productManager.getAllProducts();
       io.emit('updateProducts', products);
       io.emit('productDeleted', deletedProduct);
     } catch (error) {
@@ -112,6 +106,13 @@ io.on('connection', (socket) => {
   });
 });
 
-httpServer.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
-});
+connectDB()
+  .then(() => {
+    httpServer.listen(PORT, () => {
+      console.log(`Servidor corriendo en http://localhost:${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error('Error al conectar MongoDB:', error.message);
+    process.exit(1);
+  });

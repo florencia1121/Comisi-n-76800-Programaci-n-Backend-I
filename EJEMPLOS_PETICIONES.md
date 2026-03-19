@@ -36,10 +36,10 @@
 **GET** http://localhost:8080/api/products
 
 ### 4. Obtener un producto específico
-**GET** http://localhost:8080/api/products/1
+**GET** http://localhost:8080/api/products/64f1a2b3c4d5e6f7890abcde
 
 ### 5. Actualizar un producto
-**PUT** http://localhost:8080/api/products/1
+**PUT** http://localhost:8080/api/products/64f1a2b3c4d5e6f7890abcde
 ```json
 {
   "price": 1199,
@@ -48,7 +48,7 @@
 ```
 
 ### 6. Eliminar un producto
-**DELETE** http://localhost:8080/api/products/1
+**DELETE** http://localhost:8080/api/products/64f1a2b3c4d5e6f7890abcde
 
 ---
 
@@ -58,16 +58,16 @@
 **POST** http://localhost:8080/api/carts
 
 ### 2. Ver productos de un carrito
-**GET** http://localhost:8080/api/carts/1
+**GET** http://localhost:8080/api/carts/64f1a2b3c4d5e6f7890ab111
 
 ### 3. Agregar producto al carrito
-**POST** http://localhost:8080/api/carts/1/product/1
+**POST** http://localhost:8080/api/carts/64f1a2b3c4d5e6f7890ab111/products/64f1a2b3c4d5e6f7890abcde
 
 ### 4. Agregar otro producto al carrito
-**POST** http://localhost:8080/api/carts/1/product/2
+**POST** http://localhost:8080/api/carts/64f1a2b3c4d5e6f7890ab111/products/64f1a2b3c4d5e6f7890ab222
 
 ### 5. Agregar mismo producto nuevamente (incrementa cantidad)
-**POST** http://localhost:8080/api/carts/1/product/1
+**POST** http://localhost:8080/api/carts/64f1a2b3c4d5e6f7890ab111/products/64f1a2b3c4d5e6f7890abcde
 
 ### 6. Ver carrito actualizado
-**GET** http://localhost:8080/api/carts/1
+**GET** http://localhost:8080/api/carts/64f1a2b3c4d5e6f7890ab111

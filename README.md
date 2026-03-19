@@ -1,102 +1,89 @@
-# Servidor E-commerce API
+# Servidor E-commerce API - Entrega Final
 
-Proyecto de servidor Node.js con Express para gestionar productos y carritos de compra.
+Proyecto Node.js con Express, Handlebars, Socket.IO y MongoDB para gestionar productos y carritos.
 
-## Instalación
+## Requisitos
 
-1. Instalar dependencias:
+- Node.js 18+
+- MongoDB local o remoto
+
+## Instalacion
+
 ```bash
 npm install
 ```
 
-## Ejecución
+## Configuracion de Mongo
 
-Para iniciar el servidor:
+La app usa esta variable opcional:
+
+- `MONGO_URI` (default: `mongodb://127.0.0.1:27017/ecommerce_backend`)
+
+Ejemplo en PowerShell:
+
+```powershell
+$env:MONGO_URI="mongodb://127.0.0.1:27017/ecommerce_backend"
+npm start
+```
+
+## Ejecucion
+
 ```bash
 npm start
 ```
 
-El servidor se ejecutará en `http://localhost:8080`
+Servidor en `http://localhost:8080`.
 
-## Endpoints
+## Endpoints de Productos
 
-### Productos (`/api/products`)
+Base: `/api/products`
 
-- **GET /api/products/** - Lista todos los productos
-- **GET /api/products/:pid** - Obtiene un producto por ID
-- **POST /api/products/** - Crea un nuevo producto
-  ```json
-  {
-    "title": "Producto ejemplo",
-    "description": "Descripción del producto",
-    "code": "ABC123",
-    "price": 100,
-    "status": true,
-    "stock": 50,
-    "category": "Categoría",
-    "thumbnails": ["imagen1.jpg", "imagen2.jpg"]
-  }
-  ```
-- **PUT /api/products/:pid** - Actualiza un producto (no se puede actualizar el ID)
-- **DELETE /api/products/:pid** - Elimina un producto
+- `GET /api/products?limit=&page=&sort=&query=`
+  - `limit` (opcional, default `10`)
+  - `page` (opcional, default `1`)
+  - `sort` (opcional: `asc` o `desc` por precio)
+  - `query` (opcional: categoria o disponibilidad)
+- `GET /api/products/:pid`
+- `POST /api/products`
+- `PUT /api/products/:pid`
+- `DELETE /api/products/:pid`
 
-### Carritos (`/api/carts`)
+Formato de respuesta del `GET /api/products`:
 
-- **POST /api/carts/** - Crea un nuevo carrito vacío
-- **GET /api/carts/:cid** - Lista los productos de un carrito
-- **POST /api/carts/:cid/product/:pid** - Agrega un producto al carrito (incrementa cantidad si ya existe)
-
-## Estructura del Proyecto
-
-```
-├── src/
-│   ├── app.js                      # Archivo principal del servidor
-│   ├── managers/
-│   │   ├── ProductManager.js       # Gestor de productos
-│   │   └── CartManager.js          # Gestor de carritos
-│   └── routes/
-│       ├── products.router.js      # Rutas de productos
-│       └── carts.router.js         # Rutas de carritos
-├── data/
-│   ├── products.json               # Almacenamiento de productos
-│   └── carts.json                  # Almacenamiento de carritos
-├── package.json
-└── .gitignore
+```json
+{
+  "status": "success",
+  "payload": [],
+  "totalPages": 1,
+  "prevPage": null,
+  "nextPage": null,
+  "page": 1,
+  "hasPrevPage": false,
+  "hasNextPage": false,
+  "prevLink": null,
+  "nextLink": null
+}
 ```
 
-## Persistencia
+## Endpoints de Carritos
 
-Los datos se almacenan en archivos JSON:
-- `data/products.json` - Productos
-- `data/carts.json` - Carritos
+Base: `/api/carts`
 
-## Pruebas
+- `POST /api/carts`
+- `GET /api/carts/:cid` (con `populate` de productos)
+- `POST /api/carts/:cid/products/:pid`
+- `DELETE /api/carts/:cid/products/:pid`
+- `PUT /api/carts/:cid` (reemplaza todos los productos)
+- `PUT /api/carts/:cid/products/:pid` (actualiza solo cantidad)
+- `DELETE /api/carts/:cid` (vaciar carrito)
 
-Puedes probar los endpoints utilizando Postman, Thunder Client o cualquier cliente HTTP de tu preferencia.
+Ruta legacy mantenida para compatibilidad:
 
-### Ejemplo de flujo:
+- `POST /api/carts/:cid/product/:pid`
 
-1. Crear un producto:
-   ```
-   POST http://localhost:8080/api/products
-   ```
+## Vistas
 
-2. Listar productos:
-   ```
-   GET http://localhost:8080/api/products
-   ```
-
-3. Crear un carrito:
-   ```
-   POST http://localhost:8080/api/carts
-   ```
-
-4. Agregar producto al carrito:
-   ```
-   POST http://localhost:8080/api/carts/1/product/1
-   ```
-
-5. Ver carrito:
-   ```
-   GET http://localhost:8080/api/carts/1
-   ```
+- `/products`: listado paginado de productos
+- `/products/:pid`: detalle de producto + boton para agregar al carrito
+- `/carts/:cid`: muestra solo productos del carrito solicitado
+- `/realtimeproducts`: gestion en tiempo real con Socket.IO

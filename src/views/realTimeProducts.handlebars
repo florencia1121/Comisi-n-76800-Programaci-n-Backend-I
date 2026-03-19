@@ -354,8 +354,7 @@
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
-        
-        // Actualizar estado de conexión
+
         socket.on('connect', function() {
             document.getElementById('connectionStatus').textContent = 'Conectado';
             document.getElementById('connectionStatus').parentElement.classList.add('connected');
@@ -365,8 +364,7 @@
             document.getElementById('connectionStatus').textContent = 'Desconectado';
             document.getElementById('connectionStatus').parentElement.classList.remove('connected');
         });
-        
-        // Escuchar actualizaciones de productos
+
         socket.on('updateProducts', function(products) {
             renderProducts(products);
         });
@@ -382,8 +380,7 @@
         socket.on('error', function(message) {
             showAlert(message, 'error');
         });
-        
-        // Manejar envío del formulario
+
         document.getElementById('productForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -401,8 +398,7 @@
             socket.emit('createProduct', formData);
             document.getElementById('productForm').reset();
         });
-        
-        // Renderizar productos
+
         function renderProducts(products) {
             const container = document.getElementById('productsContainer');
             
@@ -424,13 +420,13 @@
                 html += '<div class="price">$' + parseFloat(product.price).toFixed(2) + '</div>';
                 html += '<div class="product-details">';
                 html += '<div class="detail-item"><span class="detail-label">Código:</span><span>' + product.code + '</span></div>';
-                html += '<div class="detail-item"><span class="detail-label">ID:</span><span>' + product.id + '</span></div>';
+                html += '<div class="detail-item"><span class="detail-label">ID:</span><span>' + (product._id || product.id) + '</span></div>';
                 html += '<div class="detail-item"><span class="detail-label">Estado:</span><span>' + (product.status ? 'Activo' : 'Inactivo') + '</span></div>';
                 html += '<div class="detail-item"><span class="detail-label">Stock:</span><span>' + product.stock + '</span></div>';
                 html += '</div>';
                 html += '<div class="stock ' + stockClass + '">' + stockText + '</div>';
                 html += '<div class="button-group delete">';
-                html += '<button class="btn-delete" onclick="deleteProduct(' + product.id + ')">Eliminar</button>';
+                html += '<button class="btn-delete" onclick="deleteProduct(\'' + (product._id || product.id) + '\')">Eliminar</button>';
                 html += '</div>';
                 html += '</div>';
             });
@@ -438,15 +434,13 @@
             html += '</div>';
             container.innerHTML = html;
         }
-        
-        // Eliminar producto
+
         function deleteProduct(id) {
             if (confirm('¿Estás seguro de que deseas eliminar este producto?')) {
                 socket.emit('deleteProduct', id);
             }
         }
-        
-        // Mostrar alertas
+
         function showAlert(message, type) {
             const alertDiv = document.getElementById('alertMessage');
             alertDiv.textContent = message;
@@ -457,8 +451,7 @@
                 alertDiv.style.display = 'none';
             }, 3000);
         }
-        
-        // Cargar productos iniciales
+
         socket.emit('loadProducts');
     </script>
 </body>

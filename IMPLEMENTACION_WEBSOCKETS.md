@@ -21,7 +21,7 @@ Se agregaron las siguientes dependencias al proyecto:
 
 #### **home.handlebars**
 - Ubicación: `src/views/home.handlebars`
-- Ruta: `GET /`
+- Ruta histórica: `GET /` (actualmente la raíz redirige a `/products`)
 - Muestra lista completa de productos en grid responsive
 - Diseño moderno con gradientes y animations
 - Información detallada de cada producto (precio, stock, código, categoría, etc.)
@@ -40,7 +40,8 @@ Se agregaron las siguientes dependencias al proyecto:
   - Diseño responsivo y atractivo
 
 ### 4. **Router de Vistas (views.router.js)**
-- Ruta `GET /` - Renderiza `home.handlebars` con lista de productos
+- Ruta `GET /` - Redirige a `/products`
+- Ruta `GET /products` - Renderiza `index.handlebars` con lista paginada de productos
 - Ruta `GET /realtimeproducts` - Renderiza `realTimeProducts.handlebars`
 
 ### 5. **Actualización del Router de Productos (products.router.js)**
@@ -59,14 +60,14 @@ Se agregaron las siguientes dependencias al proyecto:
 **Crear Producto:**
 1. Usuario completa formulario en `/realtimeproducts`
 2. Submit dispara evento `createProduct` vía socket
-3. Servidor recibe evento y crea producto en `products.json`
+3. Servidor recibe evento y crea producto en MongoDB (`products`)
 4. Servidor emite `updateProducts` y `productAdded` a todos los clientes
 5. Todos los clientes conectados ven la lista actualizada en tiempo real
 
 **Eliminar Producto:**
 1. Usuario hace click en botón "Eliminar"
 2. Emisión de evento `deleteProduct` vía socket con ID del producto
-3. Servidor elimina producto de `products.json`
+3. Servidor elimina producto de MongoDB (`products`)
 4. Servidor emite `updateProducts` y `productDeleted` a todos los clientes
 5. Todos los clientes ven lista actualizada sin el producto eliminado
 
@@ -102,7 +103,8 @@ npm run dev
 ```
 
 ### **Acceder a las vistas:**
-- **Home (lista estática):** http://localhost:8080/
+- **Home:** http://localhost:8080/ (redirige a `/products`)
+- **Listado paginado:** http://localhost:8080/products
 - **Productos en Tiempo Real:** http://localhost:8080/realtimeproducts
 - **API de Productos:** http://localhost:8080/api/products
 
@@ -138,10 +140,17 @@ src/
 │   └── CartManager.js
 ├── views/ (nueva carpeta)
 │   ├── home.handlebars
+│   ├── index.handlebars
+│   ├── productDetail.handlebars
+│   ├── cart.handlebars
 │   └── realTimeProducts.handlebars
-└── data/
-    ├── products.json
-    └── carts.json
+
+src/models/ (nueva carpeta)
+├── Product.js
+└── Cart.js
+
+src/config/
+└── database.js
 
 public/ (nueva carpeta - archivos estáticos)
 
@@ -169,8 +178,8 @@ Cuando se usa cualquiera de estos métodos, el servidor emite automáticamente e
 
 ## 📝 Notas Importantes
 
-1. Los productos se almacenan en `data/products.json`
-2. Los cambios persisten entre reinicios del servidor (almacenamiento en archivo)
+1. Los productos se almacenan en MongoDB (base `ecommerce_backend`, colección `products`)
+2. Los cambios persisten entre reinicios del servidor (almacenamiento en MongoDB)
 3. Todos los clientes conectados reciben actualizaciones en tiempo real
 4. La vista `/realtimeproducts` incluye un formulario completo para crear productos sin necesidad de usar la API
 5. El servidor CORS está configurado para aceptar solicitudes desde cualquier origen

@@ -1,0 +1,91 @@
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(130deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 18px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+    padding: 22px;
+  }
+
+  .price {
+    font-size: 26px;
+    color: #3447ce;
+    font-weight: 700;
+  }
+
+  .row {
+    margin: 8px 0;
+    color: #444;
+  }
+
+  .actions {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .back {
+    background: #3447ce;
+  }
+
+  .add {
+    background: #1f8f4c;
+  }
+</style>
+
+<div class="container">
+  <article class="card">
+    <h1>{{product.title}}</h1>
+    <p class="row">{{product.description}}</p>
+    <p class="price">${{product.price}}</p>
+    <p class="row"><strong>Categoria:</strong> {{product.category}}</p>
+    <p class="row"><strong>Codigo:</strong> {{product.code}}</p>
+    <p class="row"><strong>Stock:</strong> {{product.stock}}</p>
+    <p class="row"><strong>Estado:</strong> {{#if product.status}}Activo{{else}}Inactivo{{/if}}</p>
+
+    <div class="actions">
+      <a class="btn back" href="/products">Volver al catalogo</a>
+      <button class="btn add" type="button" onclick="addToCart('{{product._id}}')">Agregar al carrito</button>
+    </div>
+  </article>
+</div>
+
+<script>
+  async function addToCart(productId) {
+    const cartId = window.prompt('Ingrese el cartId para agregar el producto');
+    if (!cartId) return;
+
+    const response = await fetch(`/api/carts/${cartId}/products/${productId}`, {
+      method: 'POST'
+    });
+
+    if (response.ok) {
+      alert('Producto agregado al carrito');
+      return;
+    }
+
+    const data = await response.json();
+    alert(data.message || 'No se pudo agregar al carrito');
+  }
+</script>

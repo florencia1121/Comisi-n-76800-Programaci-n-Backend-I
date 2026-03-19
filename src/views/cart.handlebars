@@ -1,0 +1,76 @@
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(130deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  h1 {
+    color: #fff;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .item {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  }
+
+  .empty {
+    text-align: center;
+    color: #fff;
+  }
+
+  .meta {
+    color: #555;
+    margin: 4px 0;
+  }
+
+  .btn-back {
+    margin: 18px auto 0;
+    display: block;
+    width: fit-content;
+    text-decoration: none;
+    background: #3447ce;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 6px;
+  }
+</style>
+
+<div class="container">
+  <h1>Carrito {{cart._id}}</h1>
+
+  {{#if cart.products.length}}
+    <section class="list">
+      {{#each cart.products}}
+        <article class="item">
+          <h3>{{this.product.title}}</h3>
+          <p class="meta">Categoria: {{this.product.category}}</p>
+          <p class="meta">Precio: ${{this.product.price}}</p>
+          <p class="meta">Cantidad: {{this.quantity}}</p>
+          <p class="meta">Subtotal: ${{multiply this.product.price this.quantity}}</p>
+        </article>
+      {{/each}}
+    </section>
+  {{else}}
+    <p class="empty">Este carrito no tiene productos.</p>
+  {{/if}}
+
+  <a class="btn-back" href="/products">Volver al catalogo</a>
+</div>

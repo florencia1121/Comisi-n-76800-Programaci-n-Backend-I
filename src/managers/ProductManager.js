@@ -1,102 +1,147 @@
-import fs from 'fs/promises';
-import path from 'path';
+import Product from '../models/Product.js';
 
 class ProductManager {
-  constructor(filePath) {
-    this.path = filePath;
-    this.init();
+  constructor() {
+    this.defaultLimit = 10;
   }
 
-  async init() {
-    try {
-      await fs.access(this.path);
-    } catch {
-      await fs.mkdir(path.dirname(this.path), { recursive: true });
-      await fs.writeFile(this.path, JSON.stringify([], null, 2));
+  buildFilter(query) {
+    if (!query) {
+      return {};
     }
+
+    const value = String(query).trim();
+    if (!value) {
+      return {};
+    }
+
+    const [rawKey, rawVal] = value.split(':');
+
+    if (rawVal !== undefined) {
+      const key = rawKey.toLowerCase();
+      const normalizedVal = rawVal.trim();
+
+      if (key === 'category') {
+        return { category: { $regex: `^${normalizedVal}$`, $options: 'i' } };
+      }
+
+      if (key === 'status') {
+        return { status: normalizedVal.toLowerCase() === 'true' };
+      }
+
+      if (key === 'available' || key === 'disponible' || key === 'stock') {
+        return normalizedVal.toLowerCase() === 'true' ? { stock: { $gt: 0 } } : { stock: { $lte: 0 } };
+      }
+    }
+
+    if (value.toLowerCase() === 'true' || value.toLowerCase() === 'false') {
+      return { status: value.toLowerCase() === 'true' };
+    }
+
+    if (value.toLowerCase() === 'available' || value.toLowerCase() === 'disponible') {
+      return { stock: { $gt: 0 } };
+    }
+
+    if (value.toLowerCase() === 'unavailable' || value.toLowerCase() === 'nodisponible') {
+      return { stock: { $lte: 0 } };
+    }
+
+    return { category: { $regex: `^${value}$`, $options: 'i' } };
   }
 
-  async getProducts() {
-    try {
-      const data = await fs.readFile(this.path, 'utf-8');
-      return JSON.parse(data);
-    } catch (error) {
-      console.error('Error al leer productos:', error);
-      return [];
-    }
+  async getProducts(options = {}) {
+    const {
+      limit = this.defaultLimit,
+      page = 1,
+      sort,
+      query
+    } = options;
+
+    const parsedLimit = Number(limit) > 0 ? Number(limit) : this.defaultLimit;
+    const parsedPage = Number(page) > 0 ? Number(page) : 1;
+
+    const sortOption = sort === 'asc' || sort === 'desc'
+      ? { price: sort === 'asc' ? 1 : -1 }
+      : undefined;
+
+    return Product.paginate(this.buildFilter(query), {
+      page: parsedPage,
+      limit: parsedLimit,
+      sort: sortOption,
+      lean: true
+    });
+  }
+
+  async getAllProducts() {
+    return Product.find().lean();
   }
 
   async getProductById(id) {
-    const products = await this.getProducts();
-    return products.find(p => p.id === id);
+    const product = await Product.findById(id).lean();
+    return product;
   }
 
   async addProduct(productData) {
-    const products = await this.getProducts();
-    
     const requiredFields = ['title', 'description', 'code', 'price', 'stock', 'category'];
     for (const field of requiredFields) {
-      if (!productData[field]) {
+      if (productData[field] === undefined || productData[field] === null || productData[field] === '') {
         throw new Error(`El campo ${field} es obligatorio`);
       }
     }
 
-    const codeExists = products.some(p => p.code === productData.code);
+    const codeExists = await Product.findOne({ code: productData.code }).lean();
     if (codeExists) {
-      throw new Error(`Ya existe un producto con el código ${productData.code}`);
+      throw new Error(`Ya existe un producto con el codigo ${productData.code}`);
     }
 
-    const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-
-    const newProduct = {
-      id: newId,
+    const newProduct = await Product.create({
       title: productData.title,
       description: productData.description,
       code: productData.code,
-      price: productData.price,
+      price: Number(productData.price),
       status: productData.status !== undefined ? productData.status : true,
-      stock: productData.stock,
+      stock: Number(productData.stock),
       category: productData.category,
-      thumbnails: productData.thumbnails || []
-    };
+      thumbnails: Array.isArray(productData.thumbnails) ? productData.thumbnails : []
+    });
 
-    products.push(newProduct);
-    await fs.writeFile(this.path, JSON.stringify(products, null, 2));
-    
-    return newProduct;
+    return newProduct.toObject();
   }
 
   async updateProduct(id, updateData) {
-    const products = await this.getProducts();
-    const index = products.findIndex(p => p.id === id);
-
-    if (index === -1) {
+    const product = await Product.findById(id);
+    if (!product) {
       throw new Error('Producto no encontrado');
     }
 
-    delete updateData.id;
+    delete updateData._id;
 
-    products[index] = {
-      ...products[index],
-      ...updateData
-    };
+    if (updateData.code && updateData.code !== product.code) {
+      const codeExists = await Product.findOne({ code: updateData.code }).lean();
+      if (codeExists) {
+        throw new Error(`Ya existe un producto con el codigo ${updateData.code}`);
+      }
+    }
 
-    await fs.writeFile(this.path, JSON.stringify(products, null, 2));
-    
-    return products[index];
+    const updatedProduct = await Product.findByIdAndUpdate(
+      id,
+      {
+        ...updateData,
+        price: updateData.price !== undefined ? Number(updateData.price) : product.price,
+        stock: updateData.stock !== undefined ? Number(updateData.stock) : product.stock
+      },
+      { new: true, runValidators: true, lean: true }
+    );
+
+    return updatedProduct;
   }
 
   async deleteProduct(id) {
-    const products = await this.getProducts();
-    const index = products.findIndex(p => p.id === id);
-
-    if (index === -1) {
+    const deletedProduct = await Product.findByIdAndDelete(id).lean();
+    if (!deletedProduct) {
       throw new Error('Producto no encontrado');
     }
 
-    const deletedProduct = products.splice(index, 1)[0];
-    await fs.writeFile(this.path, JSON.stringify(products, null, 2));
-    
     return deletedProduct;
   }
 }

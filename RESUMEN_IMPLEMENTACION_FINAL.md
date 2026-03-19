@@ -41,7 +41,8 @@ Tu proyecto ha sido configurado exitosamente con **Handlebars** como motor de pl
 
 #### `src/routes/views.router.js` (NUEVO)
 ```javascript
-- GET / → renderiza home.handlebars
+- GET / → redirige a /products
+- GET /products → renderiza index.handlebars
 - GET /realtimeproducts → renderiza realTimeProducts.handlebars
 ```
 
@@ -76,7 +77,8 @@ npm run dev
 ```
 
 ### Acceder a las vistas:
-- **Home:** http://localhost:8080/
+- **Home:** http://localhost:8080/ (redirige a `/products`)
+- **Listado paginado:** http://localhost:8080/products
 - **Tiempo Real:** http://localhost:8080/realtimeproducts
 - **API:** http://localhost:8080/api/products
 - **Ayuda:** http://localhost:8080/test.html
@@ -107,13 +109,13 @@ npm run dev
 ### Crear Producto:
 1. Usuario completa formulario en `/realtimeproducts`
 2. Mensaje enviado vía websocket al servidor
-3. Producto guardado en `data/products.json`
+3. Producto guardado en MongoDB (colección `products`)
 4. Todos los clientes reciben actualización automática
 
 ### Eliminar Producto:
 1. Usuario hace click en "Eliminar"
 2. Mensaje enviado vía websocket
-3. Producto eliminado del archivo
+3. Producto eliminado de MongoDB
 4. Todos los clientes ven cambio instantáneo
 
 ### Sincronización HTTP + Websocket:
@@ -138,11 +140,19 @@ src/
 │   └── CartManager.js
 ├── views/ (✓ NUEVA CARPETA)
 │   ├── home.handlebars (✓ NUEVO)
+│   ├── index.handlebars (✓ NUEVO)
+│   ├── productDetail.handlebars (✓ NUEVO)
+│   ├── cart.handlebars (✓ NUEVO)
 │   ├── realTimeProducts.handlebars (✓ NUEVO)
 │   └── layouts/
 │       └── main.handlebars (✓ NUEVO)
-└── data/
-    └── products.json
+
+├── models/ (✓ NUEVA CARPETA)
+│   ├── Product.js (✓ NUEVO)
+│   └── Cart.js (✓ NUEVO)
+
+└── config/
+  └── database.js (✓ NUEVO)
 
 public/ (✓ NUEVA CARPETA)
 └── test.html (✓ NUEVO)
@@ -167,7 +177,7 @@ package.json (✓ Actualizado)
 ✅ Comunicación websocket cliente-servidor
 ✅ Actualización automática en tiempo real
 ✅ Integración HTTP + Websocket
-✅ Persistencia en archivo JSON
+✅ Persistencia en MongoDB
 
 ---
 
@@ -209,7 +219,7 @@ curl -X POST http://localhost:8080/api/products \
 
 ## 📝 NOTAS IMPORTANTES
 
-1. **Persistencia:** Los productos se guardan en `data/products.json`
+1. **Persistencia:** Los productos se guardan en MongoDB (base `ecommerce_backend`)
 2. **Conexión Real:** Socket.io mantiene conexión persistente
 3. **Sincronización:** Todos los clientes conectados ven cambios en tiempo real
 4. **CORS Configurado:** Aceptar solicitudes desde cualquier origen
@@ -223,7 +233,6 @@ curl -X POST http://localhost:8080/api/products \
 Para mejorar la integración aún más, puedes:
 - Añadir autenticación
 - Implementar notificaciones en tiempo real más sofisticadas
-- Añadir base de datos en lugar de archivos JSON
 - Implementar validación en cliente
 - Añadir paginación
 

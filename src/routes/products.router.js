@@ -1,18 +1,33 @@
 import { Router } from 'express';
 import ProductManager from '../managers/ProductManager.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const router = Router();
-const productManager = new ProductManager(path.join(__dirname, '../../data/products.json'));
+const productManager = new ProductManager();
+
+function buildPageLink(req, targetPage) {
+  const params = new URLSearchParams(req.query);
+  params.set('page', String(targetPage));
+  return `${req.protocol}://${req.get('host')}${req.baseUrl}?${params.toString()}`;
+}
 
 router.get('/', async (req, res) => {
   try {
-    const products = await productManager.getProducts();
-    res.json({ status: 'success', payload: products });
+    const { limit = 10, page = 1, sort, query } = req.query;
+
+    const result = await productManager.getProducts({ limit, page, sort, query });
+
+    res.json({
+      status: 'success',
+      payload: result.docs,
+      totalPages: result.totalPages,
+      prevPage: result.prevPage,
+      nextPage: result.nextPage,
+      page: result.page,
+      hasPrevPage: result.hasPrevPage,
+      hasNextPage: result.hasNextPage,
+      prevLink: result.hasPrevPage ? buildPageLink(req, result.prevPage) : null,
+      nextLink: result.hasNextPage ? buildPageLink(req, result.nextPage) : null
+    });
   } catch (error) {
     res.status(500).json({ status: 'error', message: error.message });
   }
@@ -20,7 +35,7 @@ router.get('/', async (req, res) => {
 
 router.get('/:pid', async (req, res) => {
   try {
-    const productId = parseInt(req.params.pid);
+    const productId = req.params.pid;
     const product = await productManager.getProductById(productId);
     
     if (!product) {
@@ -36,10 +51,9 @@ router.get('/:pid', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const newProduct = await productManager.addProduct(req.body);
-    
-    // Emitir evento a través de websocket
+
     const io = req.io;
-    const products = await productManager.getProducts();
+    const products = await productManager.getAllProducts();
     io.emit('updateProducts', products);
     io.emit('productAdded', newProduct);
     
@@ -51,7 +65,7 @@ router.post('/', async (req, res) => {
 
 router.put('/:pid', async (req, res) => {
   try {
-    const productId = parseInt(req.params.pid);
+    const productId = req.params.pid;
     const updatedProduct = await productManager.updateProduct(productId, req.body);
     res.json({ status: 'success', payload: updatedProduct });
   } catch (error) {
@@ -61,12 +75,11 @@ router.put('/:pid', async (req, res) => {
 
 router.delete('/:pid', async (req, res) => {
   try {
-    const productId = parseInt(req.params.pid);
+    const productId = req.params.pid;
     const deletedProduct = await productManager.deleteProduct(productId);
-    
-    // Emitir evento a través de websocket
+
     const io = req.io;
-    const products = await productManager.getProducts();
+    const products = await productManager.getAllProducts();
     io.emit('updateProducts', products);
     io.emit('productDeleted', deletedProduct);
     

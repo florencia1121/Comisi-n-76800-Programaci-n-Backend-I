@@ -2,7 +2,7 @@
 
 ## Inicial: Verificar que el servidor inicia
 ```bash
-cd "c:\Users\Flor\Comisi-n-76800-Programaci-n-Backend-I"
+cd "c:\Users\Flor\OneDrive\Desktop\Comision-76800-Programacion-Backend-I"
 npm start
 ```
 **Esperar:** "Servidor corriendo en http://localhost:8080"
@@ -12,13 +12,13 @@ npm start
 ## Prueba 1: Home (Vista Estática)
 ```bash
 # En navegador:
-# http://localhost:8080/
+# http://localhost:8080/products
 
 # Debería ver:
 ✓ Catálogo de Productos
 ✓ Lista de todos los productos en grid
-✓ Información: Código, ID, Precio, Stock, Categoría
-✓ Link a "Ver Productos en Tiempo Real"
+✓ Información: Precio, Stock, Categoría
+✓ Botones de "Ver detalle" y "Agregar"
 ```
 
 ---
@@ -128,7 +128,7 @@ curl http://localhost:8080/api/products | ConvertFrom-Json | ConvertTo-Json
 
 # Debería ver:
 ✓ El producto que creaste SIGUE AHÍ
-✓ Los datos se guardaron en data/products.json
+✓ Los datos se guardaron en MongoDB (base ecommerce_backend, colección products)
 ```
 
 ---
@@ -141,9 +141,9 @@ curl http://localhost:8080/api/products | ConvertFrom-Json | ConvertTo-Json
 - Recarga la página
 
 ### Si no ves productos:
-- Verifica que `data/products.json` existe
+- Verifica que MongoDB esté corriendo
 - En la API: `http://localhost:8080/api/products`
-- Si está vacío, crea uno nuevo con el formulario
+- Si está vacío, crea uno nuevo con el formulario o por POST a la API
 
 ### Si el formulario no funciona:
 - Abre F12 → Console
@@ -155,9 +155,10 @@ curl http://localhost:8080/api/products | ConvertFrom-Json | ConvertTo-Json
 ## Archivos Importantes
 
 - **Lógica del servidor:** `src/app.js`
-- **Datos:** `data/products.json`
+- **Modelos Mongo:** `src/models/`
 - **Vistas:** `src/views/`
 - **Routers:** `src/routes/`
+- **Conexión DB:** `src/config/database.js`
 
 ---
 
